@@ -50,7 +50,6 @@
           <li><a href="#steps">Setup</a></li>
           <li><a href="#verify">Verification</a></li>
           <li><a href="#troubleshooting">Troubleshooting</a></li>
-          <li><a href="#security">Publishing safely</a></li>
           <li><a href="#sources">References</a></li>
         </ol>
       </nav>
@@ -182,19 +181,6 @@ List my CML labs.</code></pre>
           <li>Authentication fails: confirm <code>CML_AUTH_HEADER</code> starts with <code>Basic </code> and that the encoded source string is <code>username:password</code>.</li>
           <li>Certificate error: for lab self-signed certificates, confirm <code>NODE_TLS_REJECT_UNAUTHORIZED = "0"</code> reaches <code>mcp-remote</code>.</li>
           <li>Project-local config ignored: confirm the Codex workspace is trusted.</li>
-        </ul>
-      </section>
-
-      <section id="security">
-        <h2>Publishing safely</h2>
-        <p>
-          When publishing this procedure, redact the following information.
-        </p>
-        <ul class="check-list">
-          <li>Real CML IP addresses, FQDNs, and internal network details.</li>
-          <li>CML usernames, passwords, and Base64-encoded authentication strings.</li>
-          <li>Lab names, node names, and organization-specific configuration.</li>
-          <li>URLs, user identifiers, tokens, and logs visible in screenshots.</li>
         </ul>
       </section>
 
