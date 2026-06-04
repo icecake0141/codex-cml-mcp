@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Use the Cisco CML 2.10 MCP Server from OpenAI Codex</title>
+    <meta name="description" content="A generalized guide for connecting OpenAI Codex to the built-in MCP server in Cisco Modeling Labs 2.10.">
+    <link rel="stylesheet" href="../styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="topbar">
+        <a class="brand" href="../">
+          <span class="brand-mark">CML</span>
+          <span>CML MCP for Codex</span>
+        </a>
+        <nav class="lang-switch" aria-label="Language">
+          <a href="../">日本語</a>
+          <a href="./">English</a>
+        </nav>
+      </div>
+      <section class="hero">
+        <div>
+          <p class="kicker">Cisco Modeling Labs 2.10 + OpenAI Codex</p>
+          <h1>Connect CML's MCP server to Codex</h1>
+          <p class="lead">
+            This guide converts the MCP client example shown by CML 2.10 into the
+            <code>~/.codex/config.toml</code> format used by Codex.
+          </p>
+          <p class="meta">Last updated: 2026-06-04 / Unofficial guide</p>
+        </div>
+        <aside class="diagram" aria-label="Connection overview">
+          <div class="flow">
+            <div class="node">Codex <span>stdio MCP client</span></div>
+            <div class="arrow">downstream via npx</div>
+            <div class="node">mcp-remote <span>HTTP bridge</span></div>
+            <div class="arrow">HTTPS + X-Authorization</div>
+            <div class="node">CML 2.10 <span>/mcp endpoint</span></div>
+          </div>
+        </aside>
+      </section>
+    </header>
+
+    <main>
+      <nav class="toc" aria-label="Table of contents">
+        <strong>Contents</strong>
+        <ol>
+          <li><a href="#scope">Scope</a></li>
+          <li><a href="#prerequisites">Prerequisites</a></li>
+          <li><a href="#steps">Setup</a></li>
+          <li><a href="#verify">Verification</a></li>
+          <li><a href="#troubleshooting">Troubleshooting</a></li>
+          <li><a href="#security">Publishing safely</a></li>
+          <li><a href="#sources">References</a></li>
+        </ol>
+      </nav>
+
+      <section id="scope">
+        <h2>Scope</h2>
+        <p>
+          Cisco CML 2.10 added a built-in MCP server. The CML UI shows client configuration
+          examples for tools such as Claude Desktop, Cursor, LM Studio, and VS Code in JSON.
+          Codex defines MCP servers in <code>config.toml</code>, so the configuration needs to be translated.
+        </p>
+        <div class="note">
+          This is not official OpenAI or Cisco documentation. It is a practical lab-oriented note.
+        </div>
+      </section>
+
+      <section id="prerequisites">
+        <h2>Prerequisites</h2>
+        <ul class="check-list">
+          <li>Cisco Modeling Labs 2.10 or later is running.</li>
+          <li>The CML MCP server feature is enabled.</li>
+          <li>The machine running Codex can reach <code>https://&lt;cml-host&gt;/mcp</code>.</li>
+          <li><code>npx</code> is available in the environment that starts Codex.</li>
+          <li>You have a CML username and password that can log in to the CML UI.</li>
+        </ul>
+      </section>
+
+      <section id="steps">
+        <h2>Setup</h2>
+
+        <article class="step">
+          <h3>1. Enable the CML MCP server</h3>
+          <p>
+            If MCP Server was not enabled during installation, enable the <code>virl2-mcp-server</code>
+            service from the CML system administration UI. The goal is to make
+            <code>TOOLS -&gt; MCP Clients</code> available in the CML UI.
+          </p>
+        </article>
+
+        <article class="step">
+          <h3>2. Read the MCP client example in CML</h3>
+          <p>
+            Open <code>TOOLS -&gt; MCP Clients</code> in the CML UI. The generated JSON normally contains
+            the following pieces.
+          </p>
+          <pre><code>{
+  "command": "npx",
+  "args": [
+    "-y",
+    "mcp-remote",
+    "https://&lt;cml-host&gt;/mcp",
+    "--header",
+    "X-Authorization:${CML_AUTH_HEADER}"
+  ],
+  "env": {
+    "CML_AUTH_HEADER": "Basic &lt;base64_encoded_cml_credentials&gt;",
+    "NODE_TLS_REJECT_UNAUTHORIZED": "0"
+  }
+}</code></pre>
+        </article>
+
+        <article class="step">
+          <h3>3. Generate the Basic authentication value</h3>
+          <p>
+            Base64-encode the CML credential pair in <code>username:password</code> form.
+          </p>
+          <pre><code>printf '%s' 'admin:password' | base64</code></pre>
+          <p>
+            Prefix the result with <code>Basic </code> in the next step. Do not commit the real value
+            to a public repository.
+          </p>
+        </article>
+
+        <article class="step">
+          <h3>4. Add the MCP server to Codex config.toml</h3>
+          <p>
+            Add a server definition like this to <code>~/.codex/config.toml</code>. For project-local
+            configuration, you can use <code>.codex/config.toml</code> inside a trusted workspace.
+          </p>
+          <pre><code>[mcp_servers.cml]
+command = "npx"
+args = [
+  "-y",
+  "mcp-remote",
+  "https://&lt;cml-host-or-ip&gt;/mcp",
+  "--header",
+  "X-Authorization:${CML_AUTH_HEADER}",
+]
+enabled = true
+startup_timeout_sec = 30
+tool_timeout_sec = 120
+
+[mcp_servers.cml.env]
+CML_AUTH_HEADER = "Basic &lt;base64(username:password)&gt;"
+NODE_TLS_REJECT_UNAUTHORIZED = "0"</code></pre>
+          <div class="warning">
+            <code>NODE_TLS_REJECT_UNAUTHORIZED = "0"</code> is a lab workaround for self-signed certificates.
+            Avoid using it casually on untrusted networks or production systems.
+          </div>
+        </article>
+
+        <article class="step">
+          <h3>5. Restart Codex</h3>
+          <p>
+            Restart the Codex session so it reloads MCP configuration. In the Codex TUI, use
+            <code>/mcp</code> to check active MCP servers.
+          </p>
+        </article>
+      </section>
+
+      <section id="verify">
+        <h2>Verification</h2>
+        <p>
+          Ask Codex for simple CML state. These prompts should cause Codex to use the CML MCP tools.
+        </p>
+        <pre><code>Show me the CML server version and system status.
+List my CML labs.</code></pre>
+        <p>
+          If no CML tools are visible, Codex is probably failing to start the MCP server, authenticate,
+          or accept the CML server certificate.
+        </p>
+      </section>
+
+      <section id="troubleshooting">
+        <h2>Troubleshooting</h2>
+        <ul class="check-list">
+          <li>Not listed in <code>/mcp</code>: confirm the table name is <code>[mcp_servers.cml]</code>.</li>
+          <li><code>npx</code> not found: check the PATH used by the process that starts Codex, or use an absolute command path.</li>
+          <li>Authentication fails: confirm <code>CML_AUTH_HEADER</code> starts with <code>Basic </code> and that the encoded source string is <code>username:password</code>.</li>
+          <li>Certificate error: for lab self-signed certificates, confirm <code>NODE_TLS_REJECT_UNAUTHORIZED = "0"</code> reaches <code>mcp-remote</code>.</li>
+          <li>Project-local config ignored: confirm the Codex workspace is trusted.</li>
+        </ul>
+      </section>
+
+      <section id="security">
+        <h2>Publishing safely</h2>
+        <p>
+          When publishing this procedure, redact the following information.
+        </p>
+        <ul class="check-list">
+          <li>Real CML IP addresses, FQDNs, and internal network details.</li>
+          <li>CML usernames, passwords, and Base64-encoded authentication strings.</li>
+          <li>Lab names, node names, and organization-specific configuration.</li>
+          <li>URLs, user identifiers, tokens, and logs visible in screenshots.</li>
+        </ul>
+      </section>
+
+      <section id="sources">
+        <h2>References</h2>
+        <ul class="source-list">
+          <li><a href="https://developer.cisco.com/docs/modeling-labs/cml-release-notes/">Cisco Modeling Labs 2.10 Release Notes</a></li>
+          <li><a href="https://zenn.dev/progdence/articles/e3edd1fee320e4">Japanese article using the CML 2.10 MCP server from Claude Desktop</a></li>
+          <li><a href="https://developers.openai.com/codex/mcp">OpenAI Codex MCP documentation</a></li>
+          <li><a href="https://github.com/xorrkaz/cml-mcp">xorrkaz/cml-mcp community server</a></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <p>
+          This guide intentionally uses placeholders such as <code>&lt;cml-host&gt;</code> and
+          <code>&lt;base64(username:password)&gt;</code>. Never publish real CML credentials.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
