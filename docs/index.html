@@ -1,33 +1,33 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Use the Cisco CML 2.10 MCP Server from OpenAI Codex</title>
-    <meta name="description" content="A generalized guide for connecting OpenAI Codex to the built-in MCP server in Cisco Modeling Labs 2.10.">
-    <link rel="stylesheet" href="../styles.css">
+    <title>Cisco CML 2.10 MCPサーバをOpenAI Codexから使う</title>
+    <meta name="description" content="Cisco Modeling Labs 2.10の内蔵MCPサーバをOpenAI Codexへ接続するための一般化した手順。">
+    <link rel="stylesheet" href="./styles.css">
   </head>
   <body>
     <header class="site-header">
       <div class="topbar">
-        <a class="brand" href="../">
+        <a class="brand" href="./">
           <span class="brand-mark">CML</span>
           <span>CML MCP for Codex</span>
         </a>
         <nav class="lang-switch" aria-label="Language">
-          <a href="../">日本語</a>
-          <a href="./">English</a>
+          <a href="./">日本語</a>
+          <a href="./en/">English</a>
         </nav>
       </div>
       <section class="hero">
         <div>
           <p class="kicker">Cisco Modeling Labs 2.10 + OpenAI Codex</p>
-          <h1>Connect CML's MCP server to Codex</h1>
+          <h1>CMLのMCPサーバをCodexにつなぐ</h1>
           <p class="lead">
-            This guide converts the MCP client example shown by CML 2.10 into the
-            <code>~/.codex/config.toml</code> format used by Codex.
+            CML 2.10の画面に表示されるMCPクライアント設定例を、Codexの
+            <code>~/.codex/config.toml</code> 形式へ変換する手順です。
           </p>
-          <p class="meta">Last updated: 2026-06-04 / Unofficial guide</p>
+          <p class="meta">Last updated: 2026-06-04 / 非公式メモ</p>
         </div>
         <aside class="diagram" aria-label="Connection overview">
           <div class="flow">
@@ -43,58 +43,57 @@
 
     <main>
       <nav class="toc" aria-label="Table of contents">
-        <strong>Contents</strong>
+        <strong>目次</strong>
         <ol>
-          <li><a href="#scope">Scope</a></li>
-          <li><a href="#prerequisites">Prerequisites</a></li>
-          <li><a href="#steps">Setup</a></li>
-          <li><a href="#verify">Verification</a></li>
-          <li><a href="#troubleshooting">Troubleshooting</a></li>
-          <li><a href="#security">Publishing safely</a></li>
-          <li><a href="#sources">References</a></li>
+          <li><a href="#scope">この手順の範囲</a></li>
+          <li><a href="#prerequisites">前提条件</a></li>
+          <li><a href="#steps">設定手順</a></li>
+          <li><a href="#verify">確認方法</a></li>
+          <li><a href="#troubleshooting">トラブルシュート</a></li>
+          <li><a href="#security">公開時の注意</a></li>
+          <li><a href="#sources">参考情報</a></li>
         </ol>
       </nav>
 
       <section id="scope">
-        <h2>Scope</h2>
+        <h2>この手順の範囲</h2>
         <p>
-          Cisco CML 2.10 added a built-in MCP server. The CML UI shows client configuration
-          examples for tools such as Claude Desktop, Cursor, LM Studio, and VS Code in JSON.
-          Codex defines MCP servers in <code>config.toml</code>, so the configuration needs to be translated.
+          Cisco CML 2.10にはMCPサーバ機能が追加されました。一方、CMLの画面に出る設定例は
+          Claude Desktop、Cursor、LM Studio、VS Code向けのJSON形式です。Codexは
+          <code>config.toml</code> でMCPサーバを定義するため、設定形式を読み替える必要があります。
         </p>
         <div class="note">
-          This is not official OpenAI or Cisco documentation. It is a practical lab-oriented note.
+          このページはOpenAIまたはCiscoの公式ドキュメントではありません。ラボ環境での検証を前提にした実務メモです。
         </div>
       </section>
 
       <section id="prerequisites">
-        <h2>Prerequisites</h2>
+        <h2>前提条件</h2>
         <ul class="check-list">
-          <li>Cisco Modeling Labs 2.10 or later is running.</li>
-          <li>The CML MCP server feature is enabled.</li>
-          <li>The machine running Codex can reach <code>https://&lt;cml-host&gt;/mcp</code>.</li>
-          <li><code>npx</code> is available in the environment that starts Codex.</li>
-          <li>You have a CML username and password that can log in to the CML UI.</li>
+          <li>Cisco Modeling Labs 2.10以降が動作していること。</li>
+          <li>CMLのMCPサーバ機能が有効であること。</li>
+          <li>Codexを実行する端末から <code>https://&lt;cml-host&gt;/mcp</code> へ到達できること。</li>
+          <li>Codex側で <code>npx</code> を実行できること。</li>
+          <li>CMLにログインできるユーザー名とパスワードがあること。</li>
         </ul>
       </section>
 
       <section id="steps">
-        <h2>Setup</h2>
+        <h2>設定手順</h2>
 
         <article class="step">
-          <h3>1. Enable the CML MCP server</h3>
+          <h3>1. CMLのMCPサーバを有効化する</h3>
           <p>
-            If MCP Server was not enabled during installation, enable the <code>virl2-mcp-server</code>
-            service from the CML system administration UI. The goal is to make
-            <code>TOOLS -&gt; MCP Clients</code> available in the CML UI.
+            新規インストール時にMCP Serverを有効化していない場合は、CMLのシステム管理画面で
+            <code>virl2-mcp-server</code> サービスを有効化します。CML UIから
+            <code>TOOLS -&gt; MCP Clients</code> を開ける状態にします。
           </p>
         </article>
 
         <article class="step">
-          <h3>2. Read the MCP client example in CML</h3>
+          <h3>2. CML UIでMCPクライアント設定例を確認する</h3>
           <p>
-            Open <code>TOOLS -&gt; MCP Clients</code> in the CML UI. The generated JSON normally contains
-            the following pieces.
+            CML UIの <code>TOOLS -&gt; MCP Clients</code> を開きます。表示されるJSONには、おおむね次の情報が含まれます。
           </p>
           <pre><code>{
   "command": "npx",
@@ -113,22 +112,22 @@
         </article>
 
         <article class="step">
-          <h3>3. Generate the Basic authentication value</h3>
+          <h3>3. Basic認証文字列を作る</h3>
           <p>
-            Base64-encode the CML credential pair in <code>username:password</code> form.
+            CMLのユーザー名とパスワードを <code>username:password</code> 形式でBase64エンコードします。
           </p>
           <pre><code>printf '%s' 'admin:password' | base64</code></pre>
           <p>
-            Prefix the result with <code>Basic </code> in the next step. Do not commit the real value
-            to a public repository.
+            出力値を <code>Basic </code> の後ろに付けて、次の設定で使います。実際の値は公開リポジトリへコミットしないでください。
           </p>
         </article>
 
         <article class="step">
-          <h3>4. Add the MCP server to Codex config.toml</h3>
+          <h3>4. Codexのconfig.tomlへ追加する</h3>
           <p>
-            Add a server definition like this to <code>~/.codex/config.toml</code>. For project-local
-            configuration, you can use <code>.codex/config.toml</code> inside a trusted workspace.
+            <code>~/.codex/config.toml</code> に次のようなMCPサーバ定義を追加します。
+            プロジェクト単位で管理する場合は、信頼済みワークスペース内の
+            <code>.codex/config.toml</code> に置くこともできます。
           </p>
           <pre><code>[mcp_servers.cml]
 command = "npx"
@@ -147,62 +146,61 @@ tool_timeout_sec = 120
 CML_AUTH_HEADER = "Basic &lt;base64(username:password)&gt;"
 NODE_TLS_REJECT_UNAUTHORIZED = "0"</code></pre>
           <div class="warning">
-            <code>NODE_TLS_REJECT_UNAUTHORIZED = "0"</code> is a lab workaround for self-signed certificates.
-            Avoid using it casually on untrusted networks or production systems.
+            <code>NODE_TLS_REJECT_UNAUTHORIZED = "0"</code> は自己署名証明書を使うラボ環境向けの回避策です。
+            信頼できないネットワークや本番環境で安易に使わないでください。
           </div>
         </article>
 
         <article class="step">
-          <h3>5. Restart Codex</h3>
+          <h3>5. Codexを再起動する</h3>
           <p>
-            Restart the Codex session so it reloads MCP configuration. In the Codex TUI, use
-            <code>/mcp</code> to check active MCP servers.
+            Codexのセッションを再起動してMCP設定を読み込ませます。Codex TUIを使っている場合は
+            <code>/mcp</code> で有効なMCPサーバを確認できます。
           </p>
         </article>
       </section>
 
       <section id="verify">
-        <h2>Verification</h2>
+        <h2>確認方法</h2>
         <p>
-          Ask Codex for simple CML state. These prompts should cause Codex to use the CML MCP tools.
+          Codex上でCMLの状態確認を依頼します。たとえば次のような依頼で、CML MCPツールが使われるかを確認できます。
         </p>
         <pre><code>Show me the CML server version and system status.
 List my CML labs.</code></pre>
         <p>
-          If no CML tools are visible, Codex is probably failing to start the MCP server, authenticate,
-          or accept the CML server certificate.
+          CML側のツール一覧が見えない場合は、CodexがMCPサーバを起動できていないか、認証または証明書で失敗している可能性があります。
         </p>
       </section>
 
       <section id="troubleshooting">
-        <h2>Troubleshooting</h2>
+        <h2>トラブルシュート</h2>
         <ul class="check-list">
-          <li>Not listed in <code>/mcp</code>: confirm the table name is <code>[mcp_servers.cml]</code>.</li>
-          <li><code>npx</code> not found: check the PATH used by the process that starts Codex, or use an absolute command path.</li>
-          <li>Authentication fails: confirm <code>CML_AUTH_HEADER</code> starts with <code>Basic </code> and that the encoded source string is <code>username:password</code>.</li>
-          <li>Certificate error: for lab self-signed certificates, confirm <code>NODE_TLS_REJECT_UNAUTHORIZED = "0"</code> reaches <code>mcp-remote</code>.</li>
-          <li>Project-local config ignored: confirm the Codex workspace is trusted.</li>
+          <li><code>/mcp</code> に出ない: <code>config.toml</code> のテーブル名が <code>[mcp_servers.cml]</code> になっているか確認します。</li>
+          <li><code>npx</code> が見つからない: Codexを起動する環境のPATH、または <code>command</code> の絶対パスを確認します。</li>
+          <li>認証に失敗する: <code>CML_AUTH_HEADER</code> が <code>Basic </code> から始まっているか、Base64化した元文字列が <code>username:password</code> か確認します。</li>
+          <li>証明書エラー: ラボの自己署名証明書であれば <code>NODE_TLS_REJECT_UNAUTHORIZED = "0"</code> がmcp-remoteに渡っているか確認します。</li>
+          <li>プロジェクトローカル設定が効かない: Codex側でそのワークスペースが信頼済みになっているか確認します。</li>
         </ul>
       </section>
 
       <section id="security">
-        <h2>Publishing safely</h2>
+        <h2>公開時の注意</h2>
         <p>
-          When publishing this procedure, redact the following information.
+          ブログやGitHub Pagesで手順を公開する場合は、次の情報を必ずマスクしてください。
         </p>
         <ul class="check-list">
-          <li>Real CML IP addresses, FQDNs, and internal network details.</li>
-          <li>CML usernames, passwords, and Base64-encoded authentication strings.</li>
-          <li>Lab names, node names, and organization-specific configuration.</li>
-          <li>URLs, user identifiers, tokens, and logs visible in screenshots.</li>
+          <li>CMLの実IPアドレス、FQDN、内部ネットワーク情報。</li>
+          <li>CMLのユーザー名、パスワード、Base64化した認証文字列。</li>
+          <li>ラボ名、ノード名、設定ファイル内の組織固有情報。</li>
+          <li>スクリーンショット内のURL、ユーザー表示、トークン、ログ。</li>
         </ul>
       </section>
 
       <section id="sources">
-        <h2>References</h2>
+        <h2>参考情報</h2>
         <ul class="source-list">
           <li><a href="https://developer.cisco.com/docs/modeling-labs/cml-release-notes/">Cisco Modeling Labs 2.10 Release Notes</a></li>
-          <li><a href="https://zenn.dev/progdence/articles/e3edd1fee320e4">Japanese article using the CML 2.10 MCP server from Claude Desktop</a></li>
+          <li><a href="https://zenn.dev/progdence/articles/e3edd1fee320e4">Cisco CML 2.10 MCPサーバをClaude Desktopから使う記事</a></li>
           <li><a href="https://developers.openai.com/codex/mcp">OpenAI Codex MCP documentation</a></li>
           <li><a href="https://github.com/xorrkaz/cml-mcp">xorrkaz/cml-mcp community server</a></li>
         </ul>
